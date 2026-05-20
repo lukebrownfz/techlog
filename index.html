@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tech Log Guidance Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header no-print">
+    <div>
+      <h1>Tech Log Guidance Generator</h1>
+      <p>Static, no-backend tool for generating one TLP-style pilot/engineer completion guide.</p>
+    </div>
+    <div class="header-actions">
+      <button id="pilotViewBtn" class="secondary">Pilot View</button>
+      <button id="printBtn">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="panel no-print" id="controls">
+      <section>
+        <h2>1. Sector</h2>
+        <div class="grid two">
+          <label>Aircraft Reg <input id="reg" placeholder="A6-FDC" value="A6-" /></label>
+          <label>Date <input id="date" type="date" /></label>
+          <label>Flight No <input id="flight" placeholder="FZ123" /></label>
+          <label>Station <input id="station" placeholder="DOH" /></label>
+          <label>From <input id="from" placeholder="DXB" /></label>
+          <label>To <input id="to" placeholder="DXB" /></label>
+          <label>TLP Page Ref <input id="tlpRef" placeholder="FDC00001" /></label>
+          <label>TP Number <input id="tpNo" placeholder="TP-123456" /></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Maintenance Path</h2>
+        <div class="path-buttons" id="pathButtons">
+          <button data-path="plaer" class="selected">PIC / PLAER</button>
+          <button data-path="fzauth">FZ Auth AMO</button>
+          <button data-path="car145">CAR 145 AMO</button>
+          <button data-path="oneoff">FZ One-Off</button>
+        </div>
+        <p class="hint" id="pathHint"></p>
+      </section>
+
+      <section>
+        <h2>3. Defect / Action</h2>
+        <label>Defect text
+          <textarea id="defect" rows="4" placeholder="e.g. BIRDSTRIKE ON L OUTBOARD F/E FLAP"></textarea>
+        </label>
+        <div class="grid two">
+          <label>ATA <input id="ata" placeholder="27" /></label>
+          <label>AMOS WO <input id="amos" placeholder="WO number" /></label>
+        </div>
+        <label>Action taken / required
+          <textarea id="action" rows="4" placeholder="e.g. DEFECT DEFERRED IAW MEL ..."></textarea>
+        </label>
+      </section>
+
+      <section>
+        <h2>4. Deferral / ADD</h2>
+        <label class="check"><input id="addRequired" type="checkbox" /> ADD / deferred defect required</label>
+        <div class="grid two">
+          <label>MEL/CDL Ref <input id="melRef" placeholder="MEL 27-xx-xx" /></label>
+          <label>MEL Cat
+            <select id="melCat"><option></option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+          </label>
+          <label>Deferred To <input id="deferredTo" placeholder="Date / flight cycles / hours" /></label>
+          <label>RIE No <input id="rieNo" placeholder="Optional" /></label>
+        </div>
+      </section>
+
+      <section>
+        <h2>5. Names / Authority</h2>
+        <div class="grid two">
+          <label>Name <input id="name" placeholder="PIC / Engineer name" /></label>
+          <label>Authority <input id="auth" placeholder="Auth / staff no" /></label>
+        </div>
+      </section>
+
+      <section class="validation" id="validation"></section>
+    </aside>
+
+    <section class="output" id="output">
+      <div class="output-title no-print">
+        <h2>Single Tech Log Guidance Output</h2>
+        <button id="copySummaryBtn" class="secondary">Copy Text Summary</button>
+      </div>
+
+      <div class="guidance-banner">
+        <strong>Guidance only:</strong> Copy the highlighted entries into the official paper TLP / ADD pages. Verify all entries against current company procedures before certification.
+      </div>
+
+      <article class="page-wrap tlp-wrap">
+        <img src="assets/tlp.png" alt="Aircraft Technical Log Sector Record" />
+        <div class="overlay tlp-defect" data-label="Defect"><span id="oDefect"></span></div>
+        <div class="overlay tlp-action" data-label="Action Taken"><span id="oAction"></span></div>
+        <div class="overlay tlp-ata" data-label="ATA"><span id="oAta"></span></div>
+        <div class="overlay tlp-amos" data-label="AMOS"><span id="oAmos"></span></div>
+        <div class="overlay tlp-sign" data-label="Sign / Date"><span id="oSign"></span></div>
+        <div class="overlay tlp-reg" data-label="Reg"><span id="oReg"></span></div>
+        <div class="overlay tlp-date" data-label="Date"><span id="oDate"></span></div>
+        <div class="overlay tlp-flight" data-label="Flight"><span id="oFlight"></span></div>
+        <div class="overlay tlp-route" data-label="Route"><span id="oRoute"></span></div>
+        <div class="callout tlp-crs" id="oCrs"></div>
+      </article>
+
+      <article class="page-wrap add-wrap" id="addPage">
+        <img src="assets/add.png" alt="ADD Acceptable Deferred Defect Log" />
+        <div class="red-card-tint"></div>
+        <div class="overlay add-amos" data-label="AMOS WO"><span id="aAmos"></span></div>
+        <div class="overlay add-date" data-label="Date"><span id="aDate"></span></div>
+        <div class="overlay add-tlp" data-label="TLP Ref"><span id="aTlp"></span></div>
+        <div class="overlay add-defect" data-label="Defect"><span id="aDefect"></span></div>
+        <div class="overlay add-details" data-label="Deferral Details"><span id="aDetails"></span></div>
+        <div class="overlay add-melref" data-label="MEL Ref"><span id="aMelRef"></span></div>
+        <div class="overlay add-cat" data-label="Cat"><span id="aCat"></span></div>
+        <div class="overlay add-deferred" data-label="Deferred To"><span id="aDeferred"></span></div>
+        <div class="overlay add-name" data-label="Name/Auth/Sign"><span id="aName"></span></div>
+        <div class="callout add-note" id="aNote"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
